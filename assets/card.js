@@ -10,3 +10,15 @@ function copy(){const done=t=>{main.textContent=t;setTimeout(()=>main.textConten
 main.onclick=copy;document.querySelector('.share').onclick=copy;
 const boxes=[...document.querySelectorAll('.check input')];
 const state=()=>({d:cur,c:boxes.map(b=>b.checked)});
+
+// 일곱 문: 옆으로 넘기기 (손가락으로 밀기 + ‹ › 버튼)
+document.head.insertAdjacentHTML('beforeend',`<style>
+.house{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 14px;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.house .door,.house .door:last-child{flex:0 0 62%;aspect-ratio:1/1.1;border-radius:80px 80px 8px 8px;scroll-snap-align:start}
+.nav{display:flex;justify-content:center;gap:16px;align-items:center;margin-top:14px;font-size:14px}
+.nav button{width:44px;height:44px;border-radius:50%;border:0;background:#fff;color:var(--navy);font-size:24px;line-height:1;cursor:pointer}
+</style>`);
+const nav=document.createElement('div');nav.className='nav';
+nav.innerHTML='<button type="button" aria-label="이전 문">‹</button><span>옆으로 넘겨 보세요</span><button type="button" aria-label="다음 문">›</button>';
+house.after(nav);
+nav.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>house.scrollBy({left:(i?1:-1)*(house.children[0].offsetWidth+12),behavior:'smooth'}));

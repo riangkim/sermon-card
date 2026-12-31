@@ -16,10 +16,18 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .quiz .q>b{display:block;margin-bottom:6px}
 .quiz .opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin-top:8px;padding:11px 12px;border:2px solid #e6e1d3;border-radius:12px;background:#fff;color:var(--ink);font:400 15px/1.5 'Noto Sans KR',sans-serif;cursor:pointer}
 .quiz .opt span{flex:none;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:700;font-size:13px}
-.quiz .opt.ok{border-color:var(--green);background:#e3f2e8}.quiz .opt.ok span{background:var(--green)}
-.quiz .opt.no{border-color:var(--red);background:#fbe4e2}.quiz .opt.no span{background:var(--red)}
+.quiz .opt.ok{border-color:#1f5b44;background:#e3f2e8}.quiz .opt.ok span{background:#1f5b44}
+.quiz .opt.no{border-color:#a62b24;background:#fbe4e2}.quiz .opt.no span{background:#a62b24}
 .quiz .result{margin-top:10px;font-weight:700}
 .quiz .again{display:block;margin:18px auto 0;border:0;background:none;color:var(--navy);font:700 14px 'Noto Sans KR',sans-serif;text-decoration:underline;cursor:pointer}
+main svg [fill="#151a45"]{fill:var(--navy)}main svg [stroke="#151a45"]{stroke:var(--navy)}main svg [fill="#a62b24"]{fill:var(--red)}main svg [fill="#fbf4e2"]{fill:var(--light)}
+.rows b{color:var(--accent,#d9f3c4)}
+.season{display:table;margin:0 auto 10px;background:var(--gold);color:var(--navy);border-radius:40px;padding:3px 16px;font-size:13px;font-weight:700}
+.p-star .argyle{background-image:radial-gradient(circle,#ffffff66 1px,transparent 2px),radial-gradient(circle,#f2c14e66 1.5px,transparent 3px);background-size:46px 46px,86px 86px;background-position:0 0,22px 34px}
+.p-snow .argyle{background-image:radial-gradient(circle,#ffffff80 2.5px,transparent 3.5px),radial-gradient(circle,#ffffff4d 1.5px,transparent 2.5px);background-size:74px 74px,42px 42px;background-position:0 0,18px 24px}
+.pager{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:28px 16px;background:var(--light)}
+.pager>*{border:2px solid var(--navy);border-radius:40px;padding:11px 14px;text-align:center;text-decoration:none;color:var(--navy);background:#fff;font-weight:700;font-size:14px}
+.pager .list{background:var(--navy);color:#fff}.pager .off{opacity:.3}
 </style>`);
 
 // 일곱 문: 한 화면에 하나씩 넘기는 슬라이드
@@ -58,12 +66,30 @@ function quiz(list){
           const right=i===item.answer;
           buttons[item.answer].classList.add('ok');if(!right)b.classList.add('no');
           result.textContent=right?'⭕ 정답입니다!':`❌ 오답입니다. 정답은 ${item.answer+1}번입니다.`;
-          result.style.color=right?'var(--green)':'var(--red)';
+          result.style.color=right?'#1f5b44':'#a62b24';
         };
         return b});
       box.append(...buttons,result);sec.append(box)});
     const again=el('button','again','다시 풀기');again.type='button';again.onclick=draw;sec.append(again)};
   draw();document.querySelector('main').append(sec)}
 const file=location.pathname.split('/').pop().replace(/(\.html)?$/,'.html');
+// 절기·설교에 맞춘 색과 무늬 (cards.json 의 season, theme, pattern)
+function paint(c){
+  const root=document.documentElement;
+  Object.entries(c.theme||{}).forEach(([k,v])=>root.style.setProperty('--'+k,v));
+  if(c.theme&&c.theme.bg)document.body.style.background=c.theme.bg;
+  if(c.pattern)document.body.classList.add('p-'+c.pattern);
+  if(c.season)document.querySelector('.hero small').before(el('div','season',c.season))}
+
+// 맨 끝: 이전(지난 주) · 전체 목록 · 다음(다음 주)
+function pager(cards,c){
+  const sorted=[...cards].sort((a,b)=>a.date.localeCompare(b.date)),i=c?sorted.indexOf(c):-1;
+  const link=(item,text)=>{const e=el(item?'a':'span',item?'':'off',text);if(item)e.href='../'+item.file;return e};
+  const list=el('a','list','전체 목록');list.href='../';
+  const nav=el('nav','pager');nav.append(link(sorted[i-1],'‹ 이전'),list,link(i>=0?sorted[i+1]:null,'다음 ›'));
+  document.querySelector('main').append(nav)}
+
 fetch('../cards.json',{cache:'no-cache'}).then(r=>r.json()).then(cards=>{
-  const c=cards.find(c=>c.file.endsWith(file));if(c&&c.quiz)quiz(c.quiz)}).catch(()=>{});
+  const c=cards.find(c=>c.file.endsWith(file));
+  if(c){paint(c);if(c.quiz)quiz(c.quiz)}
+  pager(cards,c)}).catch(()=>pager([],null));

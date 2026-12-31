@@ -16,6 +16,8 @@ ul{list-style:none;padding:14px 18px}li a{display:block;text-decoration:none;col
 .thumb{display:block;padding:30px 20px;text-align:center;font:800 24px/1.4 'Nanum Myeongjo',serif}
 .info{display:block;padding:14px 10px;text-align:center;white-space:nowrap;font-size:clamp(10px,3.2vw,14px)}
 #empty{text-align:center;padding:40px 20px}
+.p-star.argyle{background-image:radial-gradient(circle,#ffffff66 1px,transparent 2px),radial-gradient(circle,#f2c14e66 1.5px,transparent 3px);background-size:46px 46px,86px 86px;background-position:0 0,22px 34px}
+.p-snow.argyle{background-image:radial-gradient(circle,#ffffff80 2.5px,transparent 3.5px),radial-gradient(circle,#ffffff4d 1.5px,transparent 2.5px);background-size:74px 74px,42px 42px;background-position:0 0,18px 24px}
 </style></head><body>
 <div id="list">
 <header class="argyle"><h1>말씀카드</h1><p>평화교회 주일 말씀을 다시 만나는 곳</p></header>
@@ -34,12 +36,14 @@ function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className
 const day=d=>'일월화수목금토'[new Date(d+'T00:00:00').getDay()];
 function render(){
   const words=$('q').value.split(/\s+/).map(norm).filter(Boolean);
-  const list=cards.filter(c=>{const h=norm([c.date,c.title,c.verse,c.pastor,c.keywords].join(' '));return words.every(w=>h.includes(w))})
+  const list=cards.filter(c=>{const h=norm([c.date,c.title,c.verse,c.pastor,c.keywords,c.season].join(' '));return words.every(w=>h.includes(w))})
     .sort((a,b)=>newest?b.date.localeCompare(a.date):a.date.localeCompare(b.date));
   $('cards').replaceChildren(...list.map(c=>{
     const li=el('li'),a=el('a'),info=el('span','info');a.href=c.file;
     info.append(el('b','',c.date.replaceAll('-','.')+'('+day(c.date)+')'),' · '+c.verse+' · '+c.pastor);
-    a.append(el('span','thumb argyle',c.title),info);li.append(a);return li}));
+    const thumb=el('span','thumb argyle'+(c.pattern?' p-'+c.pattern:''),c.title);
+    Object.entries(c.theme||{}).forEach(([k,v])=>thumb.style.setProperty('--'+k,v));
+    a.append(thumb,info);li.append(a);return li}));
   $('count').textContent='말씀카드 '+list.length+'개';
   $('empty').hidden=list.length>0;$('empty').textContent='검색 결과가 없습니다.';
 }

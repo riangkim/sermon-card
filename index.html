@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>평화교회 말씀카드</title>
+<meta property="og:title" content="평화교회 말씀카드">
+<meta property="og:description" content="평화교회 주일 말씀을 다시 만나는 곳">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Myeongjo:wght@700;800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/card.css">
+<style>
+#list{max-width:430px;margin:0 auto;background:var(--light);min-height:100vh;padding-bottom:40px}
+header{padding:56px 24px 36px;text-align:center}header h1{font-size:36px}header p{margin-top:10px}
+.tools{padding:18px 18px 0}
+.tools input{width:100%;font:400 16px 'Noto Sans KR',sans-serif;padding:13px 18px;border:2px solid #e2cd96;border-radius:40px;background:#fff;color:var(--ink)}
+.tools div{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px}
+.tools button{font:700 13px 'Noto Sans KR',sans-serif;background:none;border:0;color:var(--navy);cursor:pointer;padding:6px}
+ul{list-style:none;padding:14px 18px}li a{display:block;text-decoration:none;color:var(--ink);background:#fff;border-radius:18px;overflow:hidden;margin-bottom:16px;box-shadow:0 2px 10px #151a4518}
+.thumb{display:block;padding:30px 20px;text-align:center;font:800 24px/1.4 'Nanum Myeongjo',serif}
+.info{display:block;padding:14px 18px;font-size:14px}.info b{display:block;font-size:16px}
+#empty{text-align:center;padding:40px 20px}
+</style></head><body>
+<div id="list">
+<header class="argyle"><h1>말씀카드</h1><p>평화교회 주일 말씀을 다시 만나는 곳</p></header>
+<div class="tools">
+<input id="q" type="search" placeholder="제목 · 본문 · 설교자 · 날짜 검색" aria-label="말씀카드 검색">
+<div><span id="count" aria-live="polite"></span><button type="button" id="sort">최신순 ↓</button></div>
+</div>
+<ul id="cards"></ul>
+<p id="empty" hidden></p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+let cards=[],newest=true;
+const norm=s=>String(s).toLowerCase().replace(/[\s.\-:·]/g,'');
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
+function render(){
+  const words=$('q').value.split(/\s+/).map(norm).filter(Boolean);
+  const list=cards.filter(c=>{const h=norm([c.date,c.title,c.verse,c.pastor,c.keywords].join(' '));return words.every(w=>h.includes(w))})
+    .sort((a,b)=>newest?b.date.localeCompare(a.date):a.date.localeCompare(b.date));
+  $('cards').replaceChildren(...list.map(c=>{
+    const li=el('li'),a=el('a'),info=el('span','info');a.href=c.file;
+    info.append(el('b','',c.date.replaceAll('-','.')+' 주일예배'),c.verse+' · '+c.pastor);
+    a.append(el('span','thumb argyle',c.title),info);li.append(a);return li}));
+  $('count').textContent='말씀카드 '+list.length+'개';
+  $('empty').hidden=list.length>0;$('empty').textContent='검색 결과가 없습니다.';
+}
+$('q').addEventListener('input',render);
+$('sort').onclick=()=>{newest=!newest;$('sort').textContent=newest?'최신순 ↓':'오래된순 ↑';render()};
+fetch('cards.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{cards=d;render()})
+  .catch(()=>{$('empty').hidden=false;$('empty').textContent='목록을 불러오지 못했습니다. 잠시 후 다시 열어 주세요.'});
+</script>
+</body></html>
